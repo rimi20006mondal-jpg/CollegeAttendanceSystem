@@ -16,11 +16,15 @@ CONFIG_PHP = os.path.join(HERE, "..", "config.php")      # your PHP config file
 #     status  = 'Present' or 'Absent'  (Late is counted as present)
 # =====================================================================
 ATTENDANCE_SQL = """
-SELECT  u.name        AS student,
-        a.date        AS date,
-        a.status      AS status
-FROM    attendance a
-JOIN    users u ON u.id = a.student_id
+SELECT
+    u.full_name       AS student,
+    a.attendance_date AS date,
+    a.status          AS status
+FROM attendance a
+JOIN users u ON u.id = a.student_id
+WHERE u.role = 'student'
+  AND u.status = 'active'
+ORDER BY a.attendance_date
 """
 
 
