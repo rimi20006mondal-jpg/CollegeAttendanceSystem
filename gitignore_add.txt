@@ -1,0 +1,3 @@
+# Uploaded teacher files (keep the folder protection file only)
+uploads/materials/*
+!uploads/materials/.htaccess
