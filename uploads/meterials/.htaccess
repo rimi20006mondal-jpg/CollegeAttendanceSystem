@@ -1,7 +1,0 @@
-# Block direct browser access. Files are served only through download.php (after a login + permission check).
-<IfModule mod_authz_core.c>
-  Require all denied
-</IfModule>
-<IfModule !mod_authz_core.c>
-  Deny from all
-</IfModule>
