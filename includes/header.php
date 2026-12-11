@@ -15,6 +15,7 @@ $menus = [
         ['csv_import.php',  'CSV Import',         'bi-cloud-arrow-up-fill'],
         ['attendance.php',  'Attendance',         'bi-calendar2-check-fill'],
         ['alerts.php',      'Low Attendance',     'bi-exclamation-triangle-fill'],
+        ['http://127.0.0.1:5000/', 'AI Analytics', 'bi-robot'],
         ['materials.php',   'Course Materials',   'bi-folder2-open'],
         ['reports.php',     'Reports & Moodle',   'bi-bar-chart-fill'],
     ],
@@ -23,6 +24,7 @@ $menus = [
         ['attendance.php',  'Attendance',         'bi-calendar2-check-fill'],
         ['materials.php',   'Course Materials',   'bi-folder2-open'],
         ['alerts.php',      'Low Attendance',     'bi-exclamation-triangle-fill'],
+        ['http://127.0.0.1:5000/', 'AI Analytics', 'bi-robot'],
         ['reports.php',     'Reports',            'bi-bar-chart-fill'],
     ],
     'student' => [
