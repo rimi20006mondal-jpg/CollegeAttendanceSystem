@@ -193,6 +193,6 @@ CollegeAttendanceSystem/
 
 <div align="center">
 
-Made with ❤️ for college attendance management
+ college attendance management
 
 </div>
