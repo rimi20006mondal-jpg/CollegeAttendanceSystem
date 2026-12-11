@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Analytics - College Attendance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, Arial, sans-serif; font-size: 14px; background: #f4f5fb; color: #1e1b4b; }
+
+  /* ---------- sidebar ---------- */
+  .side { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; padding: 16px 12px;
+          background: linear-gradient(180deg, #3730a3, #1e1b4b); color: #fff; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: #8b5cf6; display: grid; place-items: center; font-size: 18px; }
+  .brand b { display: block; font-size: 14px; }
+  .brand small { font-size: 9px; letter-spacing: 3px; opacity: .6; }
+  .side a { display: block; color: #e0e7ff; text-decoration: none; padding: 9px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .side a:hover { background: rgba(255,255,255,.1); }
+  .side a.on { background: #6d5df0; color: #fff; }
+  .side .bottom { margin-top: auto; border-top: 1px solid rgba(255,255,255,.15); padding-top: 10px; }
+
+  /* ---------- main ---------- */
+  .main { margin-left: 240px; }
+  .top { background: #fff; padding: 14px 28px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+  .top h2 { margin: 0; font-size: 18px; } .top small { color: #6b7280; font-size: 11px; }
+  .user { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .av { width: 34px; height: 34px; border-radius: 50%; background: #8b5cf6; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 11px; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 22px; }
+
+  .hero { background: linear-gradient(120deg, #4f46e5, #7c3aed 60%, #c026d3); color: #fff; border-radius: 16px; padding: 24px 28px; }
+  .hero h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; }
+  .hero p { margin: 0; font-size: 13px; opacity: .92; }
+
+  .src { border-radius: 10px; padding: 10px 14px; margin-top: 14px; font-size: 12px; }
+  .src.demo { background: #fef3c7; color: #92400e; } .src.live { background: #d1fae5; color: #065f46; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 16px 0; }
+  .kpi { border-radius: 14px; padding: 16px 18px; color: #fff; }
+  .kpi small { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: .9; }
+  .kpi b { display: block; font-size: 32px; font-weight: 800; line-height: 1.2; }
+  .k1 { background: linear-gradient(135deg, #6d28d9, #7c3aed); } .k2 { background: linear-gradient(135deg, #0891b2, #06b6d4); }
+  .k3 { background: linear-gradient(135deg, #d97706, #f59e0b); } .k4 { background: linear-gradient(135deg, #dc2626, #f43f5e); }
+
+  .grid { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; overflow-x: auto; }
+  .card h3 { margin: 0 0 12px; font-size: 14px; }
+  .chart { position: relative; height: 250px; }
+
+  table { width: 100%; border-collapse: collapse; min-width: 640px; }
+  th { text-align: left; font-size: 11px; color: #6b7280; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+  td { padding: 10px 8px; border-bottom: 1px solid #f0f0f5; }
+    progress { width: 90px; height: 7px; vertical-align: middle; border: 0; border-radius: 4px; -webkit-appearance: none; appearance: none; }
+  progress::-webkit-progress-bar { background: #eef0f6; border-radius: 4px; }
+  progress::-webkit-progress-value, progress::-moz-progress-bar { border-radius: 4px; }
+  progress.lv-High::-webkit-progress-value { background: #dc2626; } progress.lv-High::-moz-progress-bar { background: #dc2626; }
+  progress.lv-Medium::-webkit-progress-value { background: #d97706; } progress.lv-Medium::-moz-progress-bar { background: #d97706; }
+  progress.lv-Low::-webkit-progress-value { background: #059669; } progress.lv-Low::-moz-progress-bar { background: #059669; }
+  .badge { padding: 3px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+  .High { background: #fee2e2; color: #dc2626; } .Medium { background: #fef3c7; color: #d97706; } .Low { background: #d1fae5; color: #059669; }
+  .red { color: #dc2626; font-weight: 700; }
+  .note { font-size: 13px; line-height: 1.8; margin: 0; padding-left: 18px; }
+
+  @media (max-width: 900px) { .side { display: none; } .main { margin-left: 0; } .kpis { grid-template-columns: 1fr 1fr; } .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR: links go to your PHP pages -->
+<div class="side">
+  <div class="brand"><div class="logo">🎓</div><div><b>College Attendance</b><small>SYSTEM</small></div></div>
+  <a href="{{ php }}/dashboard.php">Dashboard</a>
+  <a href="{{ php }}/users.php">Users</a>
+  <a href="{{ php }}/departments.php">Departments</a>
+  <a href="{{ php }}/cohorts.php">Cohorts</a>
+  <a href="{{ php }}/subjects.php">Subjects</a>
+  <a href="{{ php }}/csv_import.php">CSV Import</a>
+  <a href="{{ php }}/attendance.php">Attendance</a>
+  <a href="{{ php }}/alerts.php">Low Attendance</a>
+  <a href="http://127.0.0.1:5000/" target="_blank" class="...same classes...">AI Analytics</a>
+  <a href="#" class="on">AI Analytics</a>
+  <a href="#">Course Materials</a>
+  <a href="{{ php }}/reports.php">Reports &amp; Moodle</a>
+  <div class="bottom"><a href="{{ php }}/profile.php">My Profile</a><a href="{{ php }}/logout.php">Logout</a></div>
+</div>
+
+<div class="main">
+  <div class="top">
+    <div><h2>AI Analytics</h2><small>{{ today }}</small></div>
+    <div class="user">System Administrator <div class="av">SA</div></div>
+  </div>
+
+  <div class="page">
+    <div class="hero">
+      <h1>AI Attendance Analytics &amp; Risk Prediction</h1>
+      <p>Analyses attendance patterns, predicts attendance after the next 10 classes and scores each student's risk of falling below {{ limit }}%.</p>
+    </div>
+
+
+    {% if source == 'database' %}
+    <div class="src live">Live data from database <b>{{ message }}</b></div>
+    {% else %}
+    <div class="src demo"><b>Showing demo data</b> because the database could not be read: {{ message }}<br>
+      Fix: run <code>python check_db.py</code>, then edit <code>ATTENDANCE_SQL</code> in <code>db.py</code>. Also make sure XAMPP MySQL is running.</div>
+    {% endif %}
+
+    <div class="kpis">
+      <div class="kpi k1"><small>Students analysed</small><b>{{ stats.total }}</b></div>
+      <div class="kpi k2"><small>College average</small><b>{{ stats.average }}%</b></div>
+      <div class="kpi k3"><small>Below {{ limit }}% now</small><b>{{ stats.below }}</b></div>
+      <div class="kpi k4"><small>High risk</small><b>{{ stats.high }}</b></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>Current vs predicted attendance (top 10 risk)</h3><div class="chart"><canvas id="c1"></canvas></div></div>
+      <div class="card"><h3>Pattern analysis: attendance by weekday</h3><div class="chart"><canvas id="c2"></canvas></div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Student risk table (highest risk first)</h3>
+        <table>
+          <tr><th>Student</th><th>Current</th><th>Predicted (after 10 classes)</th><th>Risk score</th><th>Risk level</th><th>Below {{ limit }}%?</th></tr>
+          {% for s in students %}
+          <tr>
+            <td><b>{{ s.name }}</b></td>
+            <td class="{{ 'red' if s.below }}">{{ s.current }}%</td>
+            <td>{{ s.predicted }}%</td>
+            <td><progress class="lv-{{ s.level }}" value="{{ s.risk }}" max="100"></progress> {{ s.risk }}</td>
+            <td>{{ 'Yes' if s.below else 'No' }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+      <div class="card">
+        <h3>What the AI found</h3>
+        <ul class="note">
+          <li>Attendance is lowest on <b>{{ worst_day }}</b>.</li>
+          <li><b>{{ stats.below }}</b> students are below {{ limit }}% now.</li>
+          <li><b>{{ stats.will_fall }}</b> more are predicted to fall below {{ limit }}%.</li>
+          <li><b>{{ stats.high }}</b> students are High risk and need attention.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- data from Python (kept outside the script so VS Code shows no errors) -->
+<div id="data" hidden
+     data-students='{{ students|tojson }}'
+     data-pattern='{{ pattern|tojson }}'
+     data-limit="{{ limit }}"></div>
+
+<script>
+  const box = document.getElementById('data');
+  const students = JSON.parse(box.dataset.students);
+  const pattern = JSON.parse(box.dataset.pattern);
+  const LIMIT = Number(box.dataset.limit);
+  const top10 = students.slice(0, 10);
+
+  // draws a red dashed line at 75%
+  const limitLine = { id: 'limit', afterDraw(c) {
+    const y = c.scales.y.getPixelForValue(LIMIT), a = c.chartArea, x = c.ctx;
+    x.save(); x.strokeStyle = '#dc2626'; x.setLineDash([5, 4]);
+    x.beginPath(); x.moveTo(a.left, y); x.lineTo(a.right, y); x.stroke(); x.restore();
+  }};
+  const opts = { maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { position: 'bottom' } } };
+
+  new Chart(document.getElementById('c1'), { type: 'bar', plugins: [limitLine],
+    data: { labels: top10.map(s => s.name), datasets: [
+      { label: 'Current %', data: top10.map(s => s.current), backgroundColor: '#4f46e5', borderRadius: 4 },
+      { label: 'Predicted %', data: top10.map(s => s.predicted), backgroundColor: '#c4b5fd', borderRadius: 4 } ] },
+    options: opts });
+
+  const days = Object.keys(pattern), vals = Object.values(pattern), low = Math.min(...vals);
+  new Chart(document.getElementById('c2'), { type: 'bar', plugins: [limitLine],
+    data: { labels: days.map(d => d.slice(0, 3)), datasets: [{ label: 'Attendance %', data: vals,
+      backgroundColor: vals.map(v => v === low ? '#dc2626' : '#06b6d4'), borderRadius: 4 }] },
+    options: { ...opts, plugins: { legend: { display: false } } } });
+</script>
+</body>
+</html>
