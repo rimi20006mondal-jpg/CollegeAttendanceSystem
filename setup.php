@@ -3,9 +3,10 @@
 require_once __DIR__ . '/includes/bootstrap.php';
 $msg = [];
 if ((int)$pdo->query("SELECT COUNT(*) FROM users WHERE role='admin'")->fetchColumn() === 0) {
+    $adminPassword = bin2hex(random_bytes(16));
     $pdo->prepare("INSERT INTO users (username,full_name,email,password_hash,role) VALUES (?,?,?,?, 'admin')")
-        ->execute(['admin', 'System Administrator', 'admin@college.local', password_hash('Admin@123', PASSWORD_DEFAULT)]);
-    $msg[] = 'Admin created: <b>admin / Admin@123</b>';
+        ->execute(['admin', 'System Administrator', 'admin@college.local', password_hash($adminPassword, PASSWORD_DEFAULT)]);
+    $msg[] = 'Admin created. Username: <b>admin</b> &mdash; temporary password: <b>' . $adminPassword . '</b>';
 } else $msg[] = 'Admin already exists.';
 
 if (isset($_GET['demo'])) {
